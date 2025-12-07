@@ -1,0 +1,357 @@
+<!doctype html>
+<!--
+  DoConnect - User Dashboard Page
+  Main page for authenticated users to view approved questions, search/filter questions,
+  and interact with the community. Includes a real-time chat widget for user communication.
+-->
+<html lang="en">
+  <head>
+    <!-- Meta tags for character encoding and responsive design -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    
+    <!-- Page title displayed in browser tab -->
+    <title>DoConnect - Dashboard</title>
+    
+    <!-- Preconnect to Google Fonts for improved performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Import Inter font family from Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    <!-- Link to main stylesheet for consistent styling -->
+    <link rel="stylesheet" href="./styles.css" />
+    
+    <!-- Common JavaScript utilities loaded first -->
+    <script src="./scripts/common.js" defer></script>
+    <!-- Dashboard-specific JavaScript functionality -->
+    <script src="./scripts/dashboard.js" defer></script>
+    <!-- SockJS client library for WebSocket communication -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <!-- STOMP protocol library for messaging over WebSocket -->
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2/lib/stomp.min.js"></script>
+  </head>
+  <body>
+    <!-- Main application shell container -->
+    <div class="app-shell">
+      <!-- Navigation header with branding and user actions -->
+      <header class="app-navbar">
+        <!-- Brand section with logo and name -->
+        <div class="navbar-brand">
+          <div class="logo-icon">DC</div>
+          <div>
+            <div>DoConnect</div>
+            <small class="eyebrow" style="letter-spacing: 0.3em">Knowledge Hub</small>
+          </div>
+        </div>
+        <!-- Navigation actions and user info -->
+        <div class="navbar-actions">
+          <a href="./dashboard.html" class="btn btn-ghost">Dashboard</a>
+          <a href="./ask.html" class="btn btn-ghost">Ask</a>
+          <!-- Display current username (populated by JavaScript) -->
+          <div class="nav-chip" data-role="nav-username">Guest</div>
+          <!-- Logout button -->
+          <button class="btn btn-secondary" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- Page header with welcome message and action buttons -->
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">Welcome back</p>
+            <h1>
+              Hello,
+              <!-- User's name populated dynamically by JavaScript -->
+              <span data-role="welcome-name">User</span>
+            </h1>
+            <p>Explore the latest approved questions from the community.</p>
+          </div>
+          <!-- Action buttons for refreshing questions and asking new ones -->
+          <div class="header-actions">
+            <button class="btn btn-secondary" data-action="refresh-questions">Refresh</button>
+            <a href="./ask.html" class="btn btn-primary">Ask Question</a>
+          </div>
+        </div>
+
+        <!-- Search and filter controls -->
+        <div class="filters">
+          <!-- Search input for filtering questions by text -->
+          <div class="search">
+            <span>⌕</span>
+            <input id="dashboard-search" placeholder="Search questions..." />
+          </div>
+          <!-- Category filter dropdown -->
+          <select id="dashboard-category">
+            <option value="all">All Categories</option>
+            <option value="Technology">Technology</option>
+            <option value="Science">Science</option>
+            <option value="Health">Health</option>
+            <option value="Business">Business</option>
+            <option value="Education">Education</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <!-- Loading state indicator (hidden by default, shown while fetching data) -->
+        <div class="panel hidden" id="dashboard-loading">
+          <div class="loading-state">
+            <div class="loader"></div>
+            <p>Loading questions...</p>
+          </div>
+        </div>
+
+        <!-- Container for displaying question cards (populated dynamically by JavaScript) -->
+        <div class="questions-grid" id="questions-grid"></div>
+        <!-- Empty state message shown when no questions match filters -->
+        <div class="empty-state hidden" id="questions-empty">
+          <h3>No questions found</h3>
+          <p>Try adjusting your search or filters.</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- Chat Widget - Floating icon button to open chat popup -->
+    <div id="chat-icon" class="chat-widget-icon">
+      <!-- Chat icon SVG -->
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Chat popup window (hidden by default, shown when chat icon is clicked) -->
+    <div id="chat-popup" class="chat-widget-popup">
+      <!-- Chat header with title and close button -->
+      <div class="chat-widget-header">
+        <div>
+          <strong>DoConnect Chat</strong>
+          <small style="display: block; font-size: 0.75rem; opacity: 0.8;">Connect with the community</small>
+        </div>
+        <button id="chat-close" class="chat-widget-close" aria-label="Close chat">✖</button>
+      </div>
+      
+      <!-- Container for chat messages (populated dynamically) -->
+      <div class="chat-widget-messages" id="chatMessages"></div>
+
+      <!-- Chat input area with text field and send button -->
+      <div class="chat-widget-input">
+        <input id="chatInput" type="text" placeholder="Type your message..." />
+        <button id="sendBtn" class="btn btn-primary">Send</button>
+      </div>
+    </div>
+
+    <!-- Inline JavaScript for chat widget functionality -->
+    <script>
+      // Chat Widget Script
+      // This script handles WebSocket connection, message sending/receiving, and chat history
+      (function() {
+        /**
+         * Retrieves the current username from localStorage
+         * Falls back to 'Guest' if no user information is found
+         * @returns {string} The username or 'Guest' as default
+         */
+        function getUsername() {
+          const user = localStorage.getItem('user');
+          if (user) {
+            try {
+              const userObj = JSON.parse(user);
+              return userObj.username || 'Guest';
+            } catch (e) {
+              return 'Guest';
+            }
+          }
+          const username = localStorage.getItem('username');
+          return username || 'Guest';
+        }
+
+        /**
+         * Generates or retrieves a unique session ID for the chat session
+         * Session ID is stored in sessionStorage to persist during the browser session
+         * @returns {string} Unique session identifier
+         */
+        function getSessionId() {
+          let sessionId = sessionStorage.getItem('chatSessionId');
+          if (!sessionId) {
+            // Generate unique session ID using timestamp and random string
+            sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            sessionStorage.setItem('chatSessionId', sessionId);
+          }
+          return sessionId;
+        }
+
+        // Event handler: Show chat popup when icon is clicked
+        document.getElementById("chat-icon").onclick = () => {
+          document.getElementById("chat-popup").style.display = "flex";
+          // Load previous chat history when opening
+          loadChatHistory();
+        };
+
+        // Event handler: Hide chat popup when close button is clicked
+        document.getElementById("chat-close").onclick = () => {
+          document.getElementById("chat-popup").style.display = "none";
+        };
+
+        /**
+         * Adds a message to the chat UI
+         * @param {string} text - The message text to display
+         * @param {boolean} isMine - Whether this message is from the current user
+         * @param {string|null} username - The username of the message sender (for other users' messages)
+         */
+        function addMessage(text, isMine = true, username = null) {
+          const container = document.getElementById("chatMessages");
+          const msg = document.createElement("div");
+          msg.className = isMine ? "chat-msg chat-msg-mine" : "chat-msg chat-msg-other";
+          
+          if (username && !isMine) {
+            const usernameSpan = document.createElement("div");
+            usernameSpan.className = "chat-msg-username";
+            usernameSpan.textContent = username;
+            msg.appendChild(usernameSpan);
+          }
+          
+          const textNode = document.createElement("div");
+          textNode.className = "chat-msg-text";
+          textNode.textContent = text;
+          msg.appendChild(textNode);
+          
+          container.appendChild(msg);
+          // Auto-scroll to bottom to show latest message
+          container.scrollTop = container.scrollHeight;
+        }
+
+        // STOMP WebSocket client variables
+        let stompClient = null; // STOMP client instance
+        const username = getUsername(); // Current user's username
+        const sessionId = getSessionId(); // Current chat session ID
+        let lastSentMessage = null; // Track last sent message to avoid duplicates
+        let lastSentTime = 0; // Timestamp of last sent message
+
+        /**
+         * Establishes WebSocket connection to chat service using SockJS and STOMP
+         * Subscribes to public chat topic and handles incoming messages
+         */
+        function connectWebSocket() {
+          // Create SockJS connection to chat service WebSocket endpoint
+          const socket = new SockJS('http://localhost:8084/ws');
+          // Wrap SockJS connection with STOMP protocol
+          stompClient = Stomp.over(socket);
+          
+          // Connect to WebSocket server
+          stompClient.connect({}, function(frame) {
+            console.log('Chat connected: ' + frame);
+            
+            // Subscribe to public chat topic to receive all messages
+            stompClient.subscribe('/topic/public', function(message) {
+              const chatMessage = JSON.parse(message.body);
+              const isMine = chatMessage.username === username;
+              
+              // Skip duplicate messages: if this is our own message that we just sent (within 2 seconds)
+              // This prevents showing the same message twice (once optimistically, once from server)
+              if (isMine && lastSentMessage && 
+                  chatMessage.message === lastSentMessage &&
+                  Date.now() - lastSentTime < 2000) {
+                lastSentMessage = null; // Clear after processing
+                return; // Don't add duplicate
+              }
+              
+              // Add received message to chat UI
+              addMessage(chatMessage.message, isMine, chatMessage.username);
+            });
+            
+            // Notify server that user has joined the chat
+            stompClient.send("/app/chat.addUser", {}, JSON.stringify({
+              username: username,
+              sessionId: sessionId
+            }));
+          }, function(error) {
+            // Error handler: retry connection after 5 seconds
+            console.error('STOMP error: ' + error);
+            setTimeout(connectWebSocket, 5000);
+          });
+        }
+
+        /**
+         * Loads chat history from REST API for the current session
+         * Displays previous messages when chat popup is opened
+         */
+        async function loadChatHistory() {
+          try {
+            const response = await fetch(`http://localhost:9000/api/chat/history/${sessionId}`);
+            if (response.ok) {
+              const messages = await response.json();
+              const container = document.getElementById("chatMessages");
+              container.innerHTML = '';
+              
+              messages.forEach(msg => {
+                const isMine = msg.username === username;
+                addMessage(msg.message, isMine, msg.username);
+              });
+            }
+          } catch (error) {
+            console.error('Error loading chat history:', error);
+          }
+        }
+
+        // Event handlers for sending messages
+        // Send button click handler
+        document.getElementById("sendBtn").onclick = sendMessage;
+        // Enter key press handler in input field
+        document.getElementById("chatInput").addEventListener("keypress", function(evt) {
+          if (evt.key === "Enter") sendMessage();
+        });
+
+        /**
+         * Sends a chat message via WebSocket
+         * Adds message optimistically to UI, then sends to server
+         * Prevents duplicate messages by tracking sent messages
+         */
+        function sendMessage() {
+          const input = document.getElementById("chatInput");
+          const text = input.value.trim();
+          // Don't send empty messages
+          if (!text) return;
+
+          // Check if WebSocket is connected
+          if (stompClient && stompClient.connected) {
+            // Track this message to avoid duplicate when it comes back from server
+            lastSentMessage = text;
+            lastSentTime = Date.now();
+            
+            // Add message optimistically to UI (immediate feedback)
+            addMessage(text, true);
+            
+            // Send message to server via STOMP
+            stompClient.send("/app/chat.sendMessage", {}, JSON.stringify({
+              username: username,
+              message: text,
+              sessionId: sessionId
+            }));
+            
+            // Clear input field
+            input.value = "";
+            
+            // Clear tracking after 3 seconds (message should have come back by then)
+            // This prevents duplicate detection from blocking legitimate messages
+            setTimeout(() => {
+              if (lastSentMessage === text) {
+                lastSentMessage = null;
+              }
+            }, 3000);
+          } else {
+            // Show error if WebSocket is not connected
+            console.error('STOMP client not connected');
+            alert('Chat service is not connected. Please wait a moment and try again.');
+          }
+        }
+
+        // Connect to WebSocket server when page loads
+        connectWebSocket();
+      })();
+    </script>
+  </body>
+</html>
+

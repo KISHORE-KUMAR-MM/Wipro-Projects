@@ -1,0 +1,73 @@
+<!doctype html>
+<!--
+  DoConnect - Admin Login Page
+  Restricted access page for administrators to authenticate and access the admin dashboard.
+  Separate from regular user login to maintain security boundaries.
+-->
+<html lang="en">
+  <head>
+    <!-- Meta tags for character encoding and responsive design -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    
+    <!-- Page title displayed in browser tab -->
+    <title>DoConnect - Admin Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Link to main stylesheet for consistent styling -->
+    <link rel="stylesheet" href="./styles.css" />
+    
+    <!-- Common JavaScript utilities loaded first -->
+    <script src="./scripts/common.js" defer></script>
+    <!-- Admin login-specific JavaScript functionality -->
+    <script src="./scripts/admin-login.js" defer></script>
+  </head>
+  <body>
+    <!-- Main application shell container -->
+    <div class="app-shell">
+      <main>
+        <!-- Authentication grid layout for centered card -->
+        <div class="auth-grid">
+          <!-- Admin login card containing the form -->
+          <div class="auth-card">
+            <!-- Page heading -->
+            <h1>Admin Portal</h1>
+            <p>Restricted access</p>
+            
+            <!-- Error message container (hidden by default, shown on login errors) -->
+            <div class="status-message status-error hidden" data-role="admin-login-error"></div>
+            
+            <!-- Admin login form -->
+            <form id="admin-login-form" class="form-grid">
+              <!-- Admin username input field -->
+              <div class="form-group">
+                <label for="admin-username">Username</label>
+                <input id="admin-username" name="username" required />
+              </div>
+              
+              <!-- Admin password input field -->
+              <div class="form-group">
+                <label for="admin-password">Password</label>
+                <input id="admin-password" type="password" name="password" required />
+              </div>
+              
+              <!-- Submit button to authenticate admin -->
+              <button type="submit" class="btn btn-primary" data-role="admin-login-submit">Sign In</button>
+            </form>
+            
+            <!-- Navigation link back to regular user login -->
+            <p>
+              Not an admin?
+              <a href="./index.html">Back to user login</a>
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+

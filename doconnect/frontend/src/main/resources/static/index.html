@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  DoConnect - User Login Page
+  This page provides the main entry point for regular users to authenticate and access the platform.
+  It includes a login form with username and password fields, error handling, and navigation links.
+-->
+<html lang="en">
+  <head>
+    <!-- Meta tags for character encoding and responsive design -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    
+    <!-- Page title displayed in browser tab -->
+    <title>DoConnect - Login</title>
+    
+    <!-- Preconnect to Google Fonts for improved performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Import Inter font family from Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    <!-- Link to main stylesheet for consistent styling -->
+    <link rel="stylesheet" href="./styles.css" />
+    
+    <!-- Common JavaScript utilities loaded first -->
+    <script src="./scripts/common.js" defer></script>
+    <!-- Login-specific JavaScript functionality -->
+    <script src="./scripts/login.js" defer></script>
+  </head>
+  <body>
+    <!-- Main application shell container -->
+    <div class="app-shell">
+      <main>
+        <!-- Authentication grid layout for centered card -->
+        <div class="auth-grid">
+          <!-- Login card containing the form -->
+          <div class="auth-card">
+            <!-- Page heading -->
+            <h1>Welcome Back</h1>
+            <p>Sign in to continue</p>
+            
+            <!-- Error message container (hidden by default, shown on login errors) -->
+            <div class="status-message status-error hidden" data-role="login-error"></div>
+            
+            <!-- Login form with autocomplete enabled for better UX -->
+            <form id="login-form" class="form-grid" autocomplete="on">
+              <!-- Username input field -->
+              <div class="form-group">
+                <label for="login-username">Username</label>
+                <input id="login-username" name="username" placeholder="jane_doe" required />
+              </div>
+              
+              <!-- Password input field -->
+              <div class="form-group">
+                <label for="login-password">Password</label>
+                <input id="login-password" type="password" name="password" placeholder="••••••" required />
+              </div>
+              
+              <!-- Submit button to authenticate user -->
+              <button type="submit" class="btn btn-primary" data-role="login-submit">Sign In</button>
+            </form>
+            
+            <!-- Navigation link to registration page for new users -->
+            <p>
+              New here?
+              <a href="./register.html">Create account</a>
+            </p>
+            
+            <!-- Navigation link to admin login page -->
+            <p>
+              Admin?
+              <a href="./admin-login.html">Go to admin portal</a>
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+

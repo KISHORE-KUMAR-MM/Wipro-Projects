@@ -1,0 +1,113 @@
+<!doctype html>
+<!--
+  DoConnect - Ask Question Page
+  Allows authenticated users to submit new questions to the community.
+  Includes form validation, category selection, and character count tracking.
+-->
+<html lang="en">
+  <head>
+    <!-- Meta tags for character encoding and responsive design -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    
+    <!-- Page title displayed in browser tab -->
+    <title>DoConnect - Ask Question</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Link to main stylesheet for consistent styling -->
+    <link rel="stylesheet" href="./styles.css" />
+    
+    <!-- Common JavaScript utilities loaded first -->
+    <script src="./scripts/common.js" defer></script>
+    <!-- Ask question-specific JavaScript functionality -->
+    <script src="./scripts/ask.js" defer></script>
+  </head>
+  <body>
+    <!-- Main application shell container -->
+    <div class="app-shell">
+      <!-- Navigation header with branding and user actions -->
+      <header class="app-navbar">
+        <!-- Brand section with logo and name -->
+        <div class="navbar-brand">
+          <div class="logo-icon">DC</div>
+          <div>
+            <div>DoConnect</div>
+            <small class="eyebrow" style="letter-spacing: 0.3em">Knowledge Hub</small>
+          </div>
+        </div>
+        <!-- Navigation actions and user info -->
+        <div class="navbar-actions">
+          <a href="./dashboard.html" class="btn btn-ghost">Dashboard</a>
+          <a href="./ask.html" class="btn btn-ghost">Ask</a>
+          <!-- Display current username (populated by JavaScript) -->
+          <div class="nav-chip" data-role="nav-username">Guest</div>
+          <!-- Logout button -->
+          <button class="btn btn-secondary" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- Page header with title and back button -->
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">Share</p>
+            <h1>Ask a Question</h1>
+            <p>Provide as much detail as possible to get quality answers.</p>
+          </div>
+          <!-- Back button to return to dashboard -->
+          <a href="./dashboard.html" class="btn btn-secondary">← Back</a>
+        </div>
+
+        <!-- Question submission form panel -->
+        <div class="panel">
+          <!-- Error message container (hidden by default) -->
+          <div class="status-message status-error hidden" data-role="ask-error"></div>
+          <!-- Success message container (hidden by default) -->
+          <div class="status-message status-success hidden" data-role="ask-success"></div>
+          
+          <!-- Question submission form -->
+          <form id="ask-form" class="form-grid">
+            <!-- Topic/category selection dropdown -->
+            <div class="form-group">
+              <label for="ask-topic">Topic *</label>
+              <select id="ask-topic" name="topic" required>
+                <option value="">Select topic</option>
+                <option value="Technology">Technology</option>
+                <option value="Science">Science</option>
+                <option value="Health">Health</option>
+                <option value="Business">Business</option>
+                <option value="Education">Education</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            
+            <!-- Question title input field -->
+            <div class="form-group">
+              <label for="ask-title">Title *</label>
+              <input id="ask-title" name="title" placeholder="Short descriptive title" required />
+            </div>
+            
+            <!-- Question description textarea with character counter -->
+            <div class="form-group">
+              <label for="ask-description">Question *</label>
+              <textarea id="ask-description" name="description" rows="6" required></textarea>
+              <!-- Character count display (updated dynamically by JavaScript) -->
+              <span class="char-count" data-role="ask-char-count">0 / 2000</span>
+            </div>
+            
+            <!-- Form action buttons -->
+            <div class="form-group" style="flex-direction: row; gap: 0.75rem">
+              <a href="./dashboard.html" class="btn btn-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary" data-role="ask-submit">Submit Question</button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+

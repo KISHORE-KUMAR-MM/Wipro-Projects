@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+  DoConnect - User Registration Page
+  This page allows new users to create an account by providing their personal information,
+  credentials, and selecting a role (User or Admin). Includes validation and error handling.
+-->
+<html lang="en">
+  <head>
+    <!-- Meta tags for character encoding and responsive design -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    
+    <!-- Page title displayed in browser tab -->
+    <title>DoConnect - Register</title>
+    
+    <!-- Preconnect to Google Fonts for improved performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Import Inter font family from Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    <!-- Link to main stylesheet for consistent styling -->
+    <link rel="stylesheet" href="./styles.css" />
+    
+    <!-- Common JavaScript utilities loaded first -->
+    <script src="./scripts/common.js" defer></script>
+    <!-- Registration-specific JavaScript functionality -->
+    <script src="./scripts/register.js" defer></script>
+  </head>
+  <body>
+    <!-- Main application shell container -->
+    <div class="app-shell">
+      <main>
+        <!-- Authentication grid layout for centered card -->
+        <div class="auth-grid">
+          <!-- Registration card containing the form -->
+          <div class="auth-card">
+            <!-- Page heading -->
+            <h1>Create Account</h1>
+            <p>Become part of our knowledge-sharing community.</p>
+            
+            <!-- Error message container (hidden by default, shown on registration errors) -->
+            <div class="status-message status-error hidden" data-role="register-error"></div>
+            <!-- Success message container (hidden by default, shown on successful registration) -->
+            <div class="status-message status-success hidden" data-role="register-success"></div>
+            
+            <!-- Registration form with all required user information fields -->
+            <form id="register-form" class="form-grid">
+              <!-- Full name input field -->
+              <div class="form-group">
+                <label for="reg-fullname">Full Name</label>
+                <input id="reg-fullname" name="fullName" required />
+              </div>
+              
+              <!-- Username input field -->
+              <div class="form-group">
+                <label for="reg-username">Username</label>
+                <input id="reg-username" name="username" required />
+              </div>
+              
+              <!-- Email input field with email type validation -->
+              <div class="form-group">
+                <label for="reg-email">Email</label>
+                <input id="reg-email" type="email" name="email" required />
+              </div>
+              
+              <!-- Password input field with minimum length requirement -->
+              <div class="form-group">
+                <label for="reg-password">Password</label>
+                <input id="reg-password" type="password" name="password" minlength="6" required />
+              </div>
+              
+              <!-- Password confirmation field to ensure passwords match -->
+              <div class="form-group">
+                <label for="reg-confirm">Confirm Password</label>
+                <input id="reg-confirm" type="password" name="confirmPassword" minlength="6" required />
+              </div>
+              
+              <!-- Role selection dropdown (User or Admin) -->
+              <div class="form-group">
+                <label for="reg-role">Role</label>
+                <select id="reg-role" name="role">
+                  <option value="User">User</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              
+              <!-- Submit button to create new account -->
+              <button type="submit" class="btn btn-primary" data-role="register-submit">Create Account</button>
+            </form>
+            
+            <!-- Navigation link back to login page for existing users -->
+            <p>
+              Already have an account?
+              <a href="./index.html">Sign in</a>
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+

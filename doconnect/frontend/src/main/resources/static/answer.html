@@ -1,0 +1,111 @@
+<!doctype html>
+<!--
+  DoConnect - Question Details and Answer Page
+  Displays a specific question with all its answers and allows users to submit new answers.
+  Shows question details, existing answers, and provides a form to add new answers.
+-->
+<html lang="en">
+  <head>
+    <!-- Meta tags for character encoding and responsive design -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    
+    <!-- Page title displayed in browser tab -->
+    <title>DoConnect - Question Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Link to main stylesheet for consistent styling -->
+    <link rel="stylesheet" href="./styles.css" />
+    
+    <!-- Common JavaScript utilities loaded first -->
+    <script src="./scripts/common.js" defer></script>
+    <!-- Answer page-specific JavaScript functionality -->
+    <script src="./scripts/answer.js" defer></script>
+  </head>
+  <body>
+    <!-- Main application shell container -->
+    <div class="app-shell">
+      <!-- Navigation header with branding and user actions -->
+      <header class="app-navbar">
+        <!-- Brand section with logo and name -->
+        <div class="navbar-brand">
+          <div class="logo-icon">DC</div>
+          <div>
+            <div>DoConnect</div>
+            <small class="eyebrow" style="letter-spacing: 0.3em">Knowledge Hub</small>
+          </div>
+        </div>
+        <!-- Navigation actions and user info -->
+        <div class="navbar-actions">
+          <a href="./dashboard.html" class="btn btn-ghost">Dashboard</a>
+          <a href="./ask.html" class="btn btn-ghost">Ask</a>
+          <!-- Display current username (populated by JavaScript) -->
+          <div class="nav-chip" data-role="nav-username">Guest</div>
+          <!-- Logout button -->
+          <button class="btn btn-secondary" data-action="logout">Logout</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- Page header with title and back button -->
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">Discuss</p>
+            <h1>Question Details</h1>
+          </div>
+          <!-- Back button to return to dashboard -->
+          <a href="./dashboard.html" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+
+        <!-- Loading state panel (shown while fetching question data) -->
+        <div class="panel" id="answer-loading">
+          <div class="loading-state">
+            <div class="loader"></div>
+            <p>Loading question...</p>
+          </div>
+        </div>
+
+        <!-- Main content panel (hidden until data is loaded) -->
+        <div class="panel hidden" id="answer-content">
+          <!-- Question details section (populated dynamically by JavaScript) -->
+          <div id="answer-question"></div>
+          <hr />
+          
+          <!-- Answers section -->
+          <div>
+            <h2>Answers</h2>
+            <!-- Empty state message when no answers exist -->
+            <div class="empty-state hidden" id="answers-empty">
+              <p>No answers yet. Be the first!</p>
+            </div>
+            <!-- Container for answer list (populated dynamically by JavaScript) -->
+            <div class="admin-list" id="answers-list"></div>
+          </div>
+          <hr />
+          
+          <!-- Answer submission form section -->
+          <div>
+            <h2>Your Answer</h2>
+            <!-- Error message container (hidden by default) -->
+            <div class="status-message status-error hidden" data-role="answer-error"></div>
+            <!-- Success message container (hidden by default) -->
+            <div class="status-message status-success hidden" data-role="answer-success"></div>
+            
+            <!-- Answer submission form -->
+            <form id="answer-form" class="form-grid">
+              <!-- Answer text textarea -->
+              <textarea name="answerText" rows="5" placeholder="Write your answer..." required></textarea>
+              <!-- Submit button -->
+              <button type="submit" class="btn btn-primary" data-role="answer-submit">Submit Answer</button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+
