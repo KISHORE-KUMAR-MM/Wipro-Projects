@@ -71,8 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   
   // Update token status on load and every minute
-  updateTokenStatus();
-  setInterval(updateTokenStatus, 60000); // Update every minute
+  //updateTokenStatus();
+  //setInterval(updateTokenStatus, 60000); // Update every minute
 
   const state = {
     adminTab: 'questions',

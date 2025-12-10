@@ -2,6 +2,7 @@ package com.example.admin.service;
 
 import java.time.LocalDateTime;
 
+
 import org.springframework.stereotype.Service;
 
 import com.example.admin.dto.AdminActionDTO;
@@ -36,8 +37,9 @@ public class AdminService {
         log.setAction(dto.getAction());
         log.setTargetType(dto.getTargetType());
         log.setTargetId(dto.getTargetId());
+        log.setDescription(dto.getDescription());
         log.setTimestamp(LocalDateTime.now().toString());
-
+       
         logRepo.save(log);
     }
 }

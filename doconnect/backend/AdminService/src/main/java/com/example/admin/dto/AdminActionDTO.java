@@ -31,4 +31,7 @@ public class AdminActionDTO {
     
     /** ID of the resource being acted upon */
     private Long targetId;
+    
+    /** Description of resource being acted upon */
+    private String description;
 }

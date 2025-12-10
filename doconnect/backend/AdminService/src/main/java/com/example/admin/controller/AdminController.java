@@ -8,24 +8,6 @@ import com.example.admin.dto.AdminActionDTO;
 import com.example.admin.feign.*;
 import com.example.admin.service.AdminService;
 
-/**
- * Admin Controller
- * 
- * REST controller for admin moderation operations.
- * Provides endpoints for approving, deleting questions/answers, and managing users.
- * All actions are logged for audit purposes.
- * 
- * Endpoints:
- * - PUT /api/admin/question/approve/{id} - Approve a question
- * - PUT /api/admin/answer/approve/{id} - Approve an answer
- * - DELETE /api/admin/question/{id} - Delete a question
- * - DELETE /api/admin/answer/{id} - Delete an answer
- * - PUT /api/admin/user/deactivate/{id} - Deactivate a user
- * 
- * All endpoints require admin authentication and log actions for audit trail.
- * 
- * @author DoConnect Team
- */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
@@ -49,7 +31,11 @@ public class AdminController {
         qaClient.approveQuestion(id);
 
         adminService.recordAction(new AdminActionDTO(
-                admin, "APPROVE_QUESTION", "QUESTION", id
+                admin,
+                "APPROVE_QUESTION",
+                "QUESTION",
+                id,
+                "Admin approved question ID = " + id
         ));
 
         return "Question approved";
@@ -59,10 +45,15 @@ public class AdminController {
     @PutMapping("/answer/approve/{id}")
     public Object approveAnswer(@PathVariable Long id, @RequestHeader("username") String admin) {
 
-        qaClient.approveAnswer(id);
+        // FIX: Send required JSON body to QA-Service
+        qaClient.approveAnswer(id, Map.of("approvedBy", admin));
 
         adminService.recordAction(new AdminActionDTO(
-                admin, "APPROVE_ANSWER", "ANSWER", id
+                admin,
+                "APPROVE_ANSWER",
+                "ANSWER",
+                id,
+                "Admin approved answer ID = " + id
         ));
 
         return "Answer approved";
@@ -75,7 +66,11 @@ public class AdminController {
         qaClient.deleteQuestion(id);
 
         adminService.recordAction(new AdminActionDTO(
-                admin, "DELETE_QUESTION", "QUESTION", id
+                admin,
+                "DELETE_QUESTION",
+                "QUESTION",
+                id,
+                "Admin deleted question ID = " + id
         ));
 
         return "Question deleted";
@@ -88,7 +83,11 @@ public class AdminController {
         qaClient.deleteAnswer(id);
 
         adminService.recordAction(new AdminActionDTO(
-                admin, "DELETE_ANSWER", "ANSWER", id
+                admin,
+                "DELETE_ANSWER",
+                "ANSWER",
+                id,
+                "Admin deleted answer ID = " + id
         ));
 
         return "Answer deleted";
@@ -101,7 +100,11 @@ public class AdminController {
         userClient.updateStatus(id, Map.of("status", "INACTIVE"));
 
         adminService.recordAction(new AdminActionDTO(
-                admin, "DEACTIVATE_USER", "USER", id
+                admin,
+                "DEACTIVATE_USER",
+                "USER",
+                id,
+                "Admin deactivated user ID = " + id
         ));
 
         return "User deactivated";

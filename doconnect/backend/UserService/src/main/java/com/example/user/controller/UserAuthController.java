@@ -30,7 +30,7 @@ import com.example.user.service.UserService;
  * - JWT tokens are generated upon successful login
  * - Role-based access control (ROLE_USER, ROLE_ADMIN)
  * 
- * @author DoConnect Team
+ * Author: DoConnect Team
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -80,8 +80,7 @@ public class UserAuthController {
 
         user.setRole(role);
 
-
-        // SAVE
+        // SAVE NEW USER
         User saved = userService.register(user);
 
         return ResponseEntity.ok(
@@ -103,18 +102,24 @@ public class UserAuthController {
         String username = body.get("username");
         String password = body.get("password");
 
+        // BASIC VALIDATION
         if (username == null || username.isBlank())
             throw new ValidationException("Username cannot be empty");
 
         if (password == null || password.isBlank())
             throw new ValidationException("Password cannot be empty");
 
-        User user = userService.findByUsername(username)
-                .orElseThrow(() -> new ValidationException("Invalid username or password"));
+        /**
+         * VALIDATE LOGIN USING USER SERVICE
+         * ----------------------------------------------------
+         * validateLogin() checks:
+         * - User exists
+         * - User account is ACTIVE (not deactivated)
+         * - Password matches (encoded comparison)
+         */
+        User user = userService.validateLogin(username, password);
 
-        if (!passwordEncoder.matches(password, user.getPassword()))
-            throw new ValidationException("Invalid username or password");
-
+        // GENERATE JWT TOKEN AFTER SUCCESSFUL VALIDATION
         String token = jwtUtil.generateToken(user.getUsername(), user.getRole());
 
         return ResponseEntity.ok(
@@ -147,6 +152,4 @@ public class UserAuthController {
         return ResponseEntity.ok(Map.of("role", user.getRole()));
     }
 
-   
-    }
-
+}

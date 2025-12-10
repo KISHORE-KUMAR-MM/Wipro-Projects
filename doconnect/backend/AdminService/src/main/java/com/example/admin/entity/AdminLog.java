@@ -33,13 +33,16 @@ public class AdminLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    
+    @Column(name = "admin_username")
     private String adminUsername;       
     
     private String action;       
     
+    @Column(name = "target_type")
     private String targetType;    
     
+    @Column(name = "target_id")
     private Long targetId;         
     
     private String description;      

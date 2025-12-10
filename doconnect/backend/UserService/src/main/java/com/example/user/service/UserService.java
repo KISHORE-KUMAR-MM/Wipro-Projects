@@ -83,6 +83,10 @@ public class UserService {
         User user = repo.findByUsername(username)
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
 
+        if ("INACTIVE".equalsIgnoreCase(user.getStatus())) {
+            throw new InvalidCredentialsException("Your account has been deactivated by admin.");
+        }
+        
         // Compare raw password with encoded password
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
             throw new InvalidCredentialsException("Invalid username or password");
